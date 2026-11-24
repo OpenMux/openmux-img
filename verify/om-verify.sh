@@ -442,13 +442,19 @@ chk   "extend-filesystem script installed" "$R/usr/local/sbin/openmux-extend-fil
 # than from `/usr/bin/vi`: that path is a symlink whose target is an absolute
 # in-root path (/etc/alternatives/vi), so a -x test on it answers about the host.
 # vim.basic is the real binary and -L proves the alternative is wired up.
-for p in vim less; do
+for p in vim less screen minicom; do
   [ -f "$R/var/lib/dpkg/info/$p.list" ] && ok "operator package $p installed" \
-    || bad "$p missing: an operator on the serial console has no $( [ "$p" = vim ] && echo editor || echo pager )"
+    || bad "$p missing: an operator on the serial console has no $p"
 done
 [ -x "$R/usr/bin/vim.basic" ] && ok "vim.basic present" || bad "/usr/bin/vim.basic missing (vim's Depends, the binary vim installs)"
 [ -L "$R/usr/bin/vi" ] && ok "/usr/bin/vi wired through update-alternatives" \
   || bad "/usr/bin/vi is not the alternatives symlink - vi would not be on PATH"
+# Both are installed for their binary, so the entry point is pinned too. Neither
+# needs the -L treatment /usr/bin/vi does: each is a regular file in its deb.
+for b in screen minicom; do
+  [ -x "$R/usr/bin/$b" ] && ok "$b binary on PATH" \
+    || bad "/usr/bin/$b missing or not executable although $b is installed"
+done
 # set-ip is how an operator points the wired port at a fixed address, and the mode
 # is pinned rather than only tested for -x: dpkg ships whatever mode the package
 # tree holds, and a tool that lost its exec bit says so only when someone needs it

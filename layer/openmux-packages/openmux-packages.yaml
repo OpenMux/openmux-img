@@ -16,6 +16,10 @@
 # written there disappears on reboot, and "configure this box's address" read from
 # the stick would be a lie about the device in front of the operator.
 #
+# The distro (apt-name) operator tools are the `mmdebstrap: packages:` list
+# below. The medium does not select this layer and has its own list in
+# openmux-install-medium.yaml.
+#
 # No `Requires: openmux-repo` deliberately: the install medium does not use
 # the custom repo at all, and pulling openmux-repo in by dependency would
 # run its `apt-get update` against an unconfigured URI there. In the target
@@ -27,16 +31,16 @@
 # X-Env-Layer-Category: openmux
 # X-Env-Layer-Desc: Install the OpenMux local .deb packages (hardware, factory
 # X-Env-Layer-Desc: tools, net tools) into the chroot via apt, plus the distro
-# X-Env-Layer-Desc: operator tools (vim, less) at the essential phase.
-# X-Env-Layer-Version: 1.2.0
+# X-Env-Layer-Desc: operator tools at the essential phase.
+# X-Env-Layer-Version: 1.3.0
 # X-Env-Layer-Provides: openmux-packages
 # METAEND
 ---
 mmdebstrap:
   # Installs at the ESSENTIAL phase, by plain apt, so these must be resolvable
-  # from the base mirrors - both are trixie/main. Custom-repo packages cannot go
-  # here (the repo's apt-get update happens later, in the customize phase); they
-  # belong in openmux-app's hooks/customize10-repo-pkgs list.
+  # from the base mirrors - all are trixie/main. Custom-repo packages
+  # cannot go here (the repo's apt-get update happens later, in the customize
+  # phase); they belong in openmux-app's hooks/customize10-repo-pkgs list.
   packages:
     # Package names, not binary names. `vi` is not a package in trixie - neither
     # vim nor vim-tiny has `Provides: vi`, so `apt-get install vi` fails with
@@ -44,6 +48,8 @@ mmdebstrap:
     # through update-alternatives, with vim-runtime and vim-common as Depends.
     - vim
     - less
+    - screen
+    - minicom
   customize-hooks:
     # Runs on the build host (chroot path is $1, cwd = the source root),
     # before genimage writes the image. Copies the built .debs into the
